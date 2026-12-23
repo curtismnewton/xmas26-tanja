@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Weihnachtsrätsel für Tanja &amp; Marcel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0F1626;
+    --bg:#16213E;
+    --gold:#E8A33D;
+    --pepper:#B33F3F;
+    --cream:#F3ECDD;
+    --sage:#8FA998;
+    --slate:#94A0B8;
+    --line: rgba(243,236,221,0.16);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background: radial-gradient(1200px 800px at 50% -10%, #1c2a4d 0%, var(--bg) 45%, var(--bg-deep) 100%);
+    color:var(--cream);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding: 0 0 120px;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 24px;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    text-align:center;
+    padding: 56px 24px 40px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--gold);
+    margin-bottom:18px;
+  }
+  .photo-frame{
+    width:220px;height:220px;border-radius:50%;
+    margin:0 auto 28px;
+    border:3px solid var(--gold);
+    box-shadow: 0 0 0 8px rgba(232,163,61,0.08), 0 20px 60px rgba(0,0,0,0.4);
+    overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    background: linear-gradient(135deg,#2b3b63,#182238);
+  }
+  .photo-frame img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-frame .placeholder{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;color:var(--slate);text-align:center;padding:12px;line-height:1.5;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(30px,6vw,44px);
+    line-height:1.15;
+    margin:0 0 16px;
+  }
+  h1 em{font-style:italic;color:var(--gold);}
+  .lede{
+    color:var(--slate);
+    font-size:16px;
+    line-height:1.7;
+    max-width:700px;
+    margin:0 auto;
+  }
+
+  /* ---------- ROUTE ---------- */
+  .route{
+    position:relative;
+    padding: 40px 0 0;
+  }
+  .road{
+    position:absolute;
+    left:27px; top:0; bottom:80px;
+    width:2px;
+    background-image: linear-gradient(var(--line) 60%, transparent 0%);
+    background-size: 2px 14px;
+    background-repeat: repeat-y;
+    z-index:0;
+  }
+  .road-lit{
+    position:absolute;
+    left:27px; top:0;
+    width:2px;
+    background-image: linear-gradient(var(--gold) 60%, transparent 0%);
+    background-size: 2px 14px;
+    background-repeat: repeat-y;
+    z-index:1;
+    height:0;
+    transition: height 900ms cubic-bezier(.4,0,.2,1);
+  }
+
+  .stop{
+    position:relative;
+    display:flex;
+    gap:20px;
+    padding-bottom:28px;
+    z-index:2;
+  }
+  .pin{
+    flex:none;
+    width:56px;height:56px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;
+    background:var(--bg-deep);
+    border:2px solid var(--line);
+    color:var(--slate);
+    transition: all .5s ease;
+  }
+  .stop.active .pin{
+    border-color:var(--gold);
+    color:var(--gold);
+    box-shadow:0 0 0 6px rgba(232,163,61,.12);
+  }
+  .stop.solved .pin{
+    border-color:var(--sage);
+    background:var(--sage);
+    color:var(--bg-deep);
+  }
+
+  .card{
+    flex:1;
+    background: rgba(255,255,255,0.03);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:20px 22px;
+    transition: all .4s ease;
+    overflow:hidden;
+  }
+  .stop.locked .card{ opacity:.4; }
+  .stop.solved .card{
+    padding:14px 22px;
+    background:transparent;
+    border-color:transparent;
+  }
+  .label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--slate);
+    margin-bottom:6px;
+  }
+  .stop.solved .label{color:var(--sage);}
+  .clue{
+    font-size:15.5px;
+    line-height:1.6;
+    margin:0 0 16px;
+  }
+  .stop.solved .clue, .stop.solved .answer-row{display:none;}
+  .stop.solved .solved-line{
+    display:block;
+    font-family:'Fraunces',serif;
+    font-size:16px;
+    font-style:italic;
+    color:var(--cream);
+  }
+  .solved-line{display:none;}
+
+  .answer-row{display:flex;gap:10px;flex-wrap:wrap;}
+  input[type=text]{
+    flex:1;
+    min-width:140px;
+    background:var(--bg-deep);
+    border:1px solid var(--line);
+    color:var(--cream);
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;
+    padding:11px 14px;
+    border-radius:9px;
+    outline:none;
+  }
+  input[type=text]:focus{border-color:var(--gold);}
+  button{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    letter-spacing:.03em;
+    border:none;
+    background:var(--gold);
+    color:var(--bg-deep);
+    padding:11px 18px;
+    border-radius:9px;
+    cursor:pointer;
+    font-weight:500;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  button:hover{filter:brightness(1.08);}
+  button:active{transform:scale(.97);}
+  .hint-btn{
+    background:none;
+    color:var(--slate);
+    font-size:12px;
+    padding:6px 0;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .hint-text{
+    display:none;
+    font-size:13px;
+    color:var(--slate);
+    margin-top:10px;
+    font-style:italic;
+  }
+  .hint-text.show{display:block;}
+  .error-shake{animation: shake .4s ease;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-6px);}
+    75%{transform:translateX(6px);}
+  }
+
+  /* ---------- FINALE ---------- */
+  .finale{
+    text-align:center;
+    padding:60px 24px 0;
+    opacity:0;
+    transform:translateY(16px);
+    pointer-events:none;
+    transition: all .8s ease;
+  }
+  .finale.show{opacity:1;transform:translateY(0);pointer-events:auto;}
+  .heart-burst{font-size:44px;margin-bottom:10px;}
+  .finale h2{
+    font-family:'Fraunces',serif;
+    font-size:clamp(26px,5vw,34px);
+    margin:0 0 14px;
+  }
+  .finale p{color:var(--slate);line-height:1.7;max-width:440px;margin:0 auto 28px;}
+  .send-btn{
+    font-size:15px;
+    padding:15px 30px;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:var(--pepper);
+    color:var(--cream);
+    border-radius:12px;
+  }
+  .send-btn:hover{filter:brightness(1.1);}
+  .footnote{
+    margin-top:18px;
+    font-size:12px;
+    color:var(--slate);
+    opacity:.7;
+  }
+  /* Rundes Hochzeitsfoto: Ausschnitt aus der Weihnachtskarte */
+  .photo-frame{display:block;position:relative;}
+  .photo-frame img{position:absolute;width:223.6%;height:auto;max-width:none;left:-61.8%;top:-67.6%;object-fit:fill;}
+  .station-img{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 12px;}
+  .stop.solved .station-img{display:none;}
+  .card{min-width:0;}
+  .send-btn{text-decoration:none;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Weihnachten 2026</div>
+    <div class="photo-frame">
+      <img src="weihnachtskarte.png" alt="Tanja und Marcel bei ihrer Hochzeit">
+    </div>
+    <h1>Liebe Tanja,<br>lieber <em>Marcel</em>.</h1>
+    <p class="lede">
+      Nach der Hochzeit hat für euch ein neuer Lebensabschnitt begonnen:
+      ein Reihenhaus mit sehr viel Platz.<br>
+      Und jetzt ist auch noch Weihnachten – Zeit für ein Geschenk.<br><br>
+      Bevor ihr es bekommt, müsst ihr eure neue Heimat erkunden.<br>
+      Zehn Stationen rund um euer neues Zuhause.<br>
+      Los geht's.
+    </p>
+  </div>
+
+  <div class="route">
+    <div class="road"></div>
+    <div class="road-lit" id="roadLit"></div>
+    <div id="stops"></div>
+  </div>
+
+  <div class="finale" id="finale">
+    <div class="heart-burst">🎄</div>
+    <h2>Super!<br><br>Herzlichen Glückwunsch zum Lösen des Weihnachtsrätsels.</h2>
+    <p>
+      Ihr habt euch euer Geschenk verdient.<br>
+      Es kommt auch dieses Mal digital, nachdem die Nachricht unten bei mir ankommt.<br><br>
+      <b>Frohe Weihnachten und liebe Grüße</b><br><br>
+      Euer Dad
+    </p>
+    <a class="send-btn" id="mailBtn" href="#">✉️ Nachricht an Dad senden</a>
+  </div>
+
+</div>
+
+<script>
+// Rätsel-Definition — Texte & Antworten können hier frei angepasst werden.
+// Groß/Klein, Leerzeichen, Bindestriche und Umlaut-Schreibweise sind egal.
+const STAGES = [
+  { icon:"🏘️", clue:"Wie heißt eine moderne Gemeinde mit idyllischem Weinortcharakter im Remstal?",
+    hint:"Waiblingen ist es nicht.",
+    answers:["Kernen","Kernen im Remstal"], solved:"Kernen – eure neue Heimat." },
+  { icon:"💭", clue:"Kernen im Remstal ist ein Ort zum …",
+    hint:"Nachts im Schlaf?",
+    answers:["Träumen"], solved:"Ein Ort zum Träumen." },
+  { icon:"🔮", clue:"Was ist auf den Bildern oben zu sehen?",
+    images:["kugelbahn-1.webp","kugelbahn-2.webp"],
+    hint:"Von und zu im Rollen …",
+    answers:["Herzogliche Kugelbahn","Kugelbahn","die Herzogliche Kugelbahn"], solved:"Die Herzogliche Kugelbahn." },
+  { icon:"🏛️", clue:"Wie viele Museen gibt es in Kernen?",
+    hint:"Mehr als eines.",
+    answers:["2","zwei"], solved:"Zwei Museen." },
+  { icon:"🔗", clue:"Was verbindet eure neue Adresse mit Papas Adresse in Ehningen?",
+    hint:"Die Straße ist es nicht.",
+    answers:["/2","2"], solved:"Die „/2“ in der Hausnummer." },
+  { icon:"🚆", clue:"Welche S-Bahn hält in Rommelshausen?",
+    hint:"In Vaihingen treffen sich drei.",
+    answers:["S2","S 2","Linie S2"], solved:"Die S2." },
+  { icon:"🥃", clue:"Was verkauft der Namensvetter von Desi in Kernen?",
+    hint:"Etwas mit Alkohol.",
+    answers:["Destillate","Destillat"], solved:"Destillate – Prost!" },
+  { icon:"🔭", clue:"Was ist die „Harthau“?",
+    hint:"Ansehnlich ist es weniger.",
+    answers:["Aussichtspunkt","ein Aussichtspunkt","Aussichtsplattform"], solved:"Die Harthau – ein Aussichtspunkt." },
+  { icon:"🧘", clue:"Wo kann man gleich um die Ecke vom Haus erholsamen Sport machen?",
+    hint:"Macht der Papa einmal die Woche.",
+    answers:["Jiva Yoga Kernen","Jiva Yoga","bei Jiva Yoga"], solved:"Jiva Yoga Kernen. Namaste." },
+  { icon:"🏺", clue:"Wie nennt sich eine Villa ohne Dach ganz in der Nähe?",
+    hint:"Römisches Gehöft.",
+    answers:["Villa Rustica"], solved:"Die Villa Rustica." }
+];
+
+const stopsEl = document.getElementById('stops');
+const roadLit = document.getElementById('roadLit');
+let solvedCount = 0;
+
+function normalize(str){
+  return str.toLowerCase()
+    .replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+    .replace(/[^a-z0-9\/]/g,'');
+}
+
+STAGES.forEach((stage, i) => {
+  const stopEl = document.createElement('div');
+  stopEl.className = 'stop ' + (i === 0 ? 'active' : 'locked');
+  stopEl.id = 'stop-' + i;
+  const images = (stage.images || []).map(src =>
+    `<img class="station-img" src="${src}" alt="Foto zum Rätsel" loading="lazy">`).join('');
+  stopEl.innerHTML = `
+    <div class="pin">${stage.icon}</div>
+    <div class="card">
+      <div class="label">Station ${i+1}</div>
+      ${images}
+      <p class="clue">${stage.clue}</p>
+      <div class="solved-line">${stage.solved} ✓</div>
+      <div class="answer-row">
+        <input type="text" placeholder="Eure Antwort …" id="input-${i}" aria-label="Antwort Station ${i+1}" autocomplete="off" ${i ? 'disabled' : ''}>
+        <button onclick="checkAnswer(${i})">Prüfen</button>
+      </div>
+      <button class="hint-btn" onclick="toggleHint(${i})">Tipp anzeigen</button>
+      <div class="hint-text" id="hint-${i}">${stage.hint}</div>
+    </div>`;
+  stopsEl.appendChild(stopEl);
+  stopEl.querySelector('input').addEventListener('keydown', e => {
+    if(e.key === 'Enter') checkAnswer(i);
+  });
+});
+
+function toggleHint(i){
+  if(document.getElementById('stop-' + i).classList.contains('locked')) return;
+  document.getElementById('hint-' + i).classList.toggle('show');
+}
+
+function checkAnswer(i){
+  const stopEl = document.getElementById('stop-' + i);
+  if(!stopEl.classList.contains('active')) return;
+  const input = document.getElementById('input-' + i);
+  const val = normalize(input.value);
+  if(!STAGES[i].answers.some(a => normalize(a) === val)){
+    input.classList.add('error-shake');
+    setTimeout(() => input.classList.remove('error-shake'), 400);
+    return;
+  }
+  stopEl.classList.replace('active','solved');
+  stopEl.querySelector('.hint-btn').style.display = 'none';
+  document.getElementById('hint-' + i).classList.remove('show');
+  solvedCount++;
+  roadLit.style.height = (solvedCount / STAGES.length * 100) + '%';
+
+  const next = document.getElementById('stop-' + (i+1));
+  if(next){
+    next.classList.replace('locked','active');
+    next.querySelector('input').disabled = false;
+    setTimeout(() => next.scrollIntoView({behavior:'smooth', block:'center'}), 350);
+  } else {
+    const finale = document.getElementById('finale');
+    setTimeout(() => {
+      finale.classList.add('show');
+      finale.scrollIntoView({behavior:'smooth', block:'start'});
+    }, 500);
+  }
+}
+
+// Mailto-Link mit vorausgefüllter Nachricht
+const subject = encodeURIComponent("Weihnachtsrätsel gelöst! 🎄 Wir sind bereit, Papa!");
+const body = encodeURIComponent(
+`Hallo Papa,
+
+wir haben alle 10 Stationen des Weihnachtsrätsels gemeistert.
+Wir sind bereit für unser Geschenk!
+
+Frohe Weihnachten und ganz viel Liebe,
+Tanja & Marcel`
+);
+document.getElementById('mailBtn').href =
+  `mailto:hochzeitsgeschenk@fakeless.app?subject=${subject}&body=${body}`;
+</script>
+
+</body>
+</html>
