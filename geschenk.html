@@ -412,9 +412,9 @@ function checkAnswer(i){
 }
 
 // Mailto-Link mit vorausgefüllter Nachricht
-const subject = encodeURIComponent("Weihnachtsrätsel gelöst! 🎄 Wir sind bereit, Papa!");
+const subject = encodeURIComponent("Weihnachtsrätsel gelöst! 🎄");
 const body = encodeURIComponent(
-`Hallo Papa,
+`Hi Dad,
 
 wir haben alle 10 Stationen des Weihnachtsrätsels gemeistert.
 Wir sind bereit für unser Geschenk!
@@ -423,7 +423,7 @@ Frohe Weihnachten und ganz viel Liebe,
 Tanja & Marcel`
 );
 document.getElementById('mailBtn').href =
-  `mailto:hochzeitsgeschenk@fakeless.app?subject=${subject}&body=${body}`;
+  `mailto:weihnachtsgeschenk@fakeless.app?subject=${subject}&body=${body}`;
 </script>
 
 </body>
